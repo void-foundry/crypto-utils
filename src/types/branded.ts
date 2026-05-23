@@ -16,12 +16,20 @@ export class Address {
   constructor(public readonly value: string) {
     if (!isAddress(value)) throw new InvalidAddressError(`Invalid Ethereum address: ${value}`);
   }
-  toString(): string { return this.value; }
+  toString(): string {
+    return this.value;
+  }
 }
 
 export class PrivateKey {
   constructor(private readonly raw: HexString) {}
-  unwrap(): HexString { return this.raw; }
-  toString(): string { return '[REDACTED]'; }
-  toJSON(): string { return '[REDACTED]'; }
+  unwrap(): HexString {
+    return this.raw;
+  }
+  toString(): string {
+    return '[REDACTED]';
+  }
+  toJSON(): string {
+    return '[REDACTED]';
+  }
 }
