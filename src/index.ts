@@ -5,6 +5,7 @@ export {
   InvalidAddressError,
   InvalidSignatureError,
   InvalidPrivateKeyError,
+  isAddress,
 } from './types/branded';
 export type { HexString, ChainId, TxStatus } from './types/branded';
 export { ChainConfig, BlockchainTx, TokenTransfer, TxReceipt } from './schemas';
