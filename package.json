@@ -1,5 +1,5 @@
 {
-  "name": "@thyfus-labs/crypto-utils",
+  "name": "@void-foundry/crypto-utils",
   "version": "1.0.0",
   "private": false,
   "type": "module",
