@@ -256,19 +256,19 @@ describe('signMessage + recoverAddress round-trip', () => {
     expect(sig.s).toMatch(/^0x[0-9a-f]{64}$/);
   });
 
-  it('signMessage v is 0 or 1', () => {
+  it('signMessage v is 27 or 28 (Ethereum canonical)', () => {
     const pk = new PrivateKey(VALID_HEX);
     const sig = signMessage('recovery bit check', pk);
-    expect([0, 1]).toContain(sig.v);
+    expect([27, 28]).toContain(sig.v);
   });
 
-  it('toCompactSignature encodes v as last byte', () => {
+  it('toCompactSignature encodes v as last byte (1b or 1c)', () => {
     const pk = new PrivateKey(VALID_HEX);
     const sig = signMessage('compact test', pk);
     const compact = toCompactSignature(sig);
-    // Last byte = v (00 or 01)
+    // Last byte = v (1b = 27, 1c = 28) — Ethereum canonical encoding
     const lastByte = compact.slice(-2);
-    expect(['00', '01']).toContain(lastByte);
+    expect(['1b', '1c']).toContain(lastByte);
   });
 
   it('round-trip works for different private keys', () => {

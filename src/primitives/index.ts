@@ -34,8 +34,10 @@ export function signMessage(
   const sigBytes = secp256k1.sign(digest, privKeyBytes, {
     lowS: true,
     format: 'recovered',
+    prehash: false, // digest is already keccak_256(payload) — skip noble's internal sha256
   }) as Uint8Array;
-  const v = sigBytes[0]; // 0 or 1
+  const rawRecovery = sigBytes[0]; // 0 or 1 (noble recovery bit)
+  const v = rawRecovery + 27; // Ethereum canonical v: 27 or 28
   const r = sigBytes.slice(1, 33);
   const s = sigBytes.slice(33, 65);
 
@@ -72,7 +74,7 @@ export function recoverAddress(
   const rBytes = Uint8Array.from(Buffer.from(signature.r.slice(2), 'hex'));
   const sBytes = Uint8Array.from(Buffer.from(signature.s.slice(2), 'hex'));
   const recoveredBytes = new Uint8Array(65);
-  recoveredBytes[0] = signature.v;
+  recoveredBytes[0] = signature.v - 27; // convert Ethereum v (27/28) back to noble recovery bit (0/1)
   recoveredBytes.set(rBytes, 1);
   recoveredBytes.set(sBytes, 33);
 
