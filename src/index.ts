@@ -1,4 +1,11 @@
-export { signMessage, hashKeccak256, recoverAddress, toCompactSignature } from './primitives';
+export {
+  signMessage,
+  hashKeccak256,
+  recoverAddress,
+  toCompactSignature,
+  privateKeyToAddress,
+  publicKeyToAddress,
+} from './primitives';
 export {
   Address,
   PrivateKey,

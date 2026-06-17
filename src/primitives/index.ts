@@ -46,6 +46,14 @@ export function signMessage(
   };
 }
 
+function uncompressedPubKeyToAddress(pubKeyBytes: Uint8Array): Address {
+  const pubKey64 = pubKeyBytes.slice(1); // drop 0x04 prefix → 64 bytes (x‖y)
+  const addressHash = keccak_256(pubKey64); // 32 bytes
+  const addressBytes = addressHash.slice(12); // last 20 bytes
+  const addressHex = Buffer.from(addressBytes).toString('hex'); // 40 lowercase hex
+  return new Address(computeEip55Checksum(addressHex));
+}
+
 export function recoverAddress(
   message: string,
   signature: { r: HexString; s: HexString; v: number },
@@ -74,15 +82,22 @@ export function recoverAddress(
   const pubKeyPoint = sigObj.recoverPublicKey(digest);
   const pubKeyBytes = pubKeyPoint.toBytes(false); // false = uncompressed (65 bytes)
 
-  // Derive Ethereum address from public key
-  const pubKey64 = pubKeyBytes.slice(1); // drop 0x04 prefix byte
-  const addressHash = keccak_256(pubKey64); // 32 bytes
-  const addressBytes = addressHash.slice(12); // last 20 bytes
-  const addressHex = Buffer.from(addressBytes).toString('hex'); // 40 lowercase hex chars
+  return uncompressedPubKeyToAddress(pubKeyBytes);
+}
 
-  // Apply EIP-55 checksum and return Address
-  const checksummed = computeEip55Checksum(addressHex);
-  return new Address(checksummed);
+export function privateKeyToAddress(privateKey: PrivateKey): Address {
+  const privKeyBytes = Uint8Array.from(Buffer.from(privateKey.unwrap(), 'hex'));
+  const pubKeyBytes = secp256k1.getPublicKey(privKeyBytes, false); // uncompressed 65 bytes
+  return uncompressedPubKeyToAddress(pubKeyBytes);
+}
+
+export function publicKeyToAddress(compressedPubKey: Uint8Array): Address {
+  // Accepts 33-byte compressed secp256k1 public key
+  // secp256k1.Point.fromHex expects a hex string; toBytes(false) = uncompressed 65 bytes
+  const compressedHex = Buffer.from(compressedPubKey).toString('hex');
+  const point = secp256k1.Point.fromHex(compressedHex);
+  const pubKeyBytes = point.toBytes(false); // uncompressed 65 bytes (v2 API: toBytes)
+  return uncompressedPubKeyToAddress(pubKeyBytes);
 }
 
 export function toCompactSignature(sig: { r: HexString; s: HexString; v: number }): HexString {
