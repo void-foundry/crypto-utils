@@ -1,6 +1,6 @@
 {
-  "name": "@void-foundry/crypto-utils",
-  "version": "0.1.0",
+  "name": "@thyfus-labs/crypto-utils",
+  "version": "1.0.0",
   "private": false,
   "type": "module",
   "main": "dist/index.cjs",
